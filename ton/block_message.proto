@@ -1,0 +1,242 @@
+syntax = "proto3";
+
+package ton_messages;
+
+message BlockID {
+  int32 Workchain = 1;
+  uint64 Shard = 2;
+  uint32 Seqno = 3;
+
+  // base64 format
+  bytes RootHash = 4;
+  bytes FileHash = 5;
+}
+
+message GenSoftware {
+  uint32 Version = 1;
+  uint64 Capabilities = 2;
+}
+
+message AccountID {
+  int32 Workchain = 1;
+  bytes Address = 2;
+}
+
+message StateUpdate {
+  bytes OldHash = 1;
+  bytes NewHash = 2;
+}
+
+message TransactionFee {
+  // TotalFee is the original total_fee of a transaction directly from the
+  // blockchain.
+  uint64 TotalFee = 1;
+  // Collected during the Action phase.
+  uint64 FwdFee = 2;
+  uint64 ActionFee = 3;
+  // GasFee collected during the Compute Phase.
+  uint64 GasFee = 4;
+  // StorageFee collected during the Storage Phase.
+  uint64 StorageFee = 5;
+}
+
+message TransactionHeader {
+  bytes Hash = 1;
+  uint64 LT = 2;
+  string Type = 3;
+  uint64 Index = 4;
+  AccountID AccountAddress = 5;
+  uint64 PrevTransactionLT = 6;
+  bytes PrevTransactionHash = 7;
+  TransactionFee TransactionFee = 8;
+  uint32 Utime = 9;
+  bool Aborted = 10;
+  bool Destroyed = 11;
+  string OriginalStatus = 12;
+  string EndStatus = 13;
+  StateUpdate StateUpdate = 14;
+  // BOC of the transaction.
+  bytes SourceBoc = 15;
+  bool Success = 16;
+}
+
+message ComputePhase {
+  bool Skipped = 1;
+  string SkipReason = 2;
+  bool Success = 3;
+  uint64 GasFees = 4;
+  uint64 GasUsed = 5;
+  uint64 GasLimit = 6;
+  uint64 GasCredit = 7;
+  uint32 VmSteps = 8;
+  int32 ExitCode = 9;
+}
+
+message StoragePhase {
+  uint64 FeesCollected = 1;
+  uint64 FeesDue = 2;
+  string StatusChange = 3;
+}
+
+message CreditPhase {
+  uint64 DueFeesCollected = 1;
+  uint64 Grams = 2;
+}
+
+message ActionPhase {
+  bool Success = 1;
+  bool Valid = 2;
+  bool NoFunds = 3;
+  string StatusChangeName = 4;
+  uint64 TotalFwdFees = 5;
+  uint64 TotalActionFees = 6;
+  int32 ResultCode = 7;
+  int32 ResultArg = 8;
+  uint32 TotalActions = 9;
+  uint32 SpecActions = 10;
+  uint32 SkippedActions = 11;
+  uint32 MsgsCreated = 12;
+}
+
+message BouncePhase {
+  string PhaseType = 1;
+}
+
+message TransactionType {
+  oneof Type {
+    TransOrd TransOrd = 1;
+    TransStorage TransStorage = 2;
+    TransTickTock TransTickTock = 3;
+    TransSplitPrepare TransSplitPrepare = 4;
+    TransMergePrepare TransMergePrepare = 5;
+    TransMergeInstall TransMergeInstall = 6;
+  }
+}
+
+message TransOrd {
+  ComputePhase ComputePhase = 1;
+  StoragePhase StoragePhase = 2;
+  CreditPhase CreditPhase = 3;
+  ActionPhase ActionPhase = 4;
+  BouncePhase BouncePhase = 5;
+}
+
+message TransStorage {
+  StoragePhase StoragePhase = 1;
+}
+
+message TransTickTock {
+  ComputePhase ComputePhase = 1;
+  StoragePhase StoragePhase = 2;
+  ActionPhase ActionPhase = 3;
+}
+
+message TransSplitPrepare {
+  ComputePhase ComputePhase = 1;
+  StoragePhase StoragePhase = 2;
+  ActionPhase ActionPhase = 3;
+}
+
+message TransMergePrepare {
+  StoragePhase StoragePhase = 1;
+}
+
+message TransMergeInstall {
+  ComputePhase ComputePhase = 1;
+  StoragePhase StoragePhase = 2;
+  CreditPhase CreditPhase = 3;
+  ActionPhase ActionPhase = 4;
+}
+
+message IntMsgInfo {
+  uint64 CreatedLT = 1;
+  uint32 CreatedAt = 2;
+  AccountID SourceAddress = 3;
+  AccountID DestinationAddress = 4;
+  bool IhrDisabled = 5;
+  bool Bounce = 6;
+  bool Bounced = 7;
+  int64 Value = 8;
+  int64 FwdFee = 9;
+  int64 IhrFee = 10;
+  bytes Body = 11;
+}
+
+message ExtInMsgInfo {
+  AccountID DestinationAddress = 1;
+  bytes Hash = 2;
+  uint64 ImportFee = 3;
+  bytes Body = 4;
+}
+
+message ExtOutMsgInfo {
+  uint64 CreatedLT = 1;
+  uint32 CreatedAt = 2;
+  AccountID SourceAddress = 3;
+  bytes Body = 4;
+}
+
+message Message {
+  oneof SumType {
+    IntMsgInfo IntMsgInfo = 1;
+    ExtInMsgInfo ExtInMsgInfo = 2;
+    ExtOutMsgInfo ExtOutMsgInfo = 3;
+  }
+}
+
+message BlockExtra {
+  bytes RandSeed = 1;
+  bytes CreatedBy = 2;
+  uint32 InMsgDescrLength = 3;
+  uint32 OutMsgDescrLength = 4;
+}
+
+message Chain {
+  bytes ChainId = 1;
+}
+
+message BlockHeader {
+  BlockID BlockID = 1;
+  BlockID MasterBlock = 2;
+  repeated BlockID PrevBlocks = 3;
+
+  uint64 StartLt = 4;
+  uint64 EndLt = 5;
+  bool MasterChain = 6;
+  uint32 GenUtime = 7;
+  int32 GlobalID = 8;
+  uint32 Version = 9;
+  int32 Flag = 10;
+  bool AfterMerge = 11;
+  bool AfterSplit = 12;
+  bool BeforeSplit = 13;
+  bool WantMerge = 14;
+  bool WantSplit = 15;
+  uint32 GenValidatorListHashShort = 16;
+  uint32 GenCatchainSeqno = 17;
+  uint32 MinRefMcSeqno = 18;
+  bool KeyBlock = 19;
+  uint32 PrevKeyBlockSeqno = 20;
+  uint32 VertSeqno = 21;
+  int64 TransactionsCount = 22;
+
+  // GenSoftware describes software that created this particular block.
+  // It is up to the software to include this piece of information.
+  GenSoftware GenSoftware = 23;
+
+  // ValueFlow   ValueFlow = 24;
+  BlockExtra BlockExtra = 25;
+}
+
+message Transaction {
+  TransactionHeader Header = 1;
+  TransactionType TransactionType = 2;
+  optional Message InMessage = 3;
+  repeated Message OutMessages = 4;
+}
+
+message BlockMessage {
+  Chain Chain = 1;
+  BlockHeader Header = 2;
+  repeated Transaction Transactions = 3;
+}
