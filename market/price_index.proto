@@ -1,0 +1,106 @@
+syntax = "proto3";
+package marketdata_messages;
+
+import "market/marketdata.proto";
+
+message Currency {
+  string Id = 1;
+  string Name = 2;
+  string Symbol = 3;
+}
+
+message Market {
+  string Id = 1;
+  string Network = 2;
+  string NetworkBid = 3;
+  string Name = 4;
+  string Address = 5;
+  string Protocol = 6;
+  string Program = 7;
+}
+
+message Quote {
+  Currency QuoteCurrency = 1;
+  float BaseAmount = 3;
+  float QuoteAmount = 4;
+  float UsdAmount = 5;
+}
+
+message IntervalPrice {
+  TimeInterval TimeInterval = 1;
+  float Price = 2;
+  float UsdAmount = 3;
+  float BaseAmount = 4;
+  float QuoteAmount = 5;
+}
+
+message TimeInterval {
+  uint32 Duration = 1;
+  uint32 Start = 2;
+  uint32 End = 3;
+}
+
+message Ohlc {
+  float Open = 2;
+  float Close = 3;
+  float High = 4;
+  float Low = 5;
+  float Volume = 6;
+}
+
+message AveragePriceByTimeInterval {
+  TimeInterval TimeInterval = 1;
+
+  Ohlc Ohlc = 2;
+
+  repeated  IntervalPrice Historical  = 3;
+
+  float SimpleMovingAverage = 4;
+  float WeightedSimpleMovingAverage = 5;
+  float ExponentialMovingAverage = 6;
+
+}
+
+message AveragePriceByVolume {
+  float TargetVolume = 1;
+  IntervalPrice AveragePrice = 3;
+}
+
+message EstimatedPrices {
+  float AdaptivePrice = 1;
+}
+
+message PriceUpdate {
+  repeated Quote Quotes = 1;
+  repeated AveragePriceByTimeInterval AveragePriceByTimeIntervals = 2;
+  repeated AveragePriceByVolume AveragePriceByVolumes = 3;
+  EstimatedPrices Estimates = 4;
+}
+
+message CurrencyUpdate {
+  Currency Currency = 1;
+  PriceUpdate PriceUpdate = 2;
+}
+
+message TokenUpdate {
+  Currency Currency = 1;
+  Token Token = 2;
+  PriceUpdate PriceUpdate = 3;
+}
+
+message PairUpdate {
+  Currency Currency = 1;
+  Currency QuoteCurrency = 2;
+  Token Token = 3;
+  Token QuoteToken = 4;
+  Market Market = 5;
+  PriceUpdate PriceUpdate = 6;
+  PriceUpdate PriceUpdateInQuoteTokens = 7;
+}
+
+message PriceIndexMessage {
+  uint64 Time = 1;
+  repeated CurrencyUpdate CurrencyUpdates = 2;
+  repeated TokenUpdate TokenUpdates = 3;
+  repeated PairUpdate PairUpdates = 4;
+}
