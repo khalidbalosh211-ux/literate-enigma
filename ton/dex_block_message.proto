@@ -1,0 +1,63 @@
+syntax = "proto3";
+package ton_messages;
+
+import "ton/block_message.proto";
+import "ton/event_message.proto";
+import "ton/token_block_message.proto";
+
+message DexInfo {
+  AccountID SmartContract = 1;
+  AccountID FeeRecipient = 2;
+
+  string ProtocolName = 3;
+  string ProtocolFamily = 4;
+  string ProtocolVersion = 5;
+
+  repeated TokenInfo Currencies = 6;
+}
+
+message TradeAsset {
+  TokenInfo Currency = 1;
+  bytes Amount = 2;
+  bytes Id = 3;
+  string URI = 4;
+  bytes Data = 5;
+}
+
+message TradeSide {
+  AccountID Seller = 1;
+  AccountID Buyer = 2;
+  repeated TradeAsset Assets = 3;
+}
+
+message TradeFee {
+  TokenInfo Currency = 1;
+  bytes Amount = 2;
+  bytes Id = 3;
+  AccountID Payer = 4;
+  AccountID Recipient = 5;
+}
+
+message DexTrade {
+  BlockHeader BlockHeader = 1;
+  ParsedTransaction ParsedTransaction = 2;
+  BlockHeader TradeBlockHeader = 3;
+  ParsedTransaction TradeParsedTransaction = 4;
+
+  optional ParsedMessage InMessage = 5;
+  optional ParsedMessage TradeInMessage = 6;
+
+  DexInfo Dex = 7;
+
+  TradeSide Buy = 8;
+  TradeSide Sell = 9;
+
+  AccountID Sender = 10;
+  bool Success = 11;
+  repeated TradeFee Fees = 12;
+}
+
+message DexBlockMessage {
+  ton_messages.Chain Chain = 1;
+  repeated DexTrade Trades = 2;
+}
