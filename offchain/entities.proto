@@ -1,0 +1,23 @@
+syntax = "proto3";
+package entities_messages;
+
+message ProviderDataMessage {
+  Provider provider = 1;
+  repeated Data data = 2;
+}
+
+message Data {
+  AddressWithBlockchain address = 1;
+  bytes response = 2;
+}
+
+message AddressWithBlockchain {
+  string blockchain = 1;
+  string address = 2;
+}
+
+message Provider {
+  string tag = 1;
+  string name = 2;
+  string url = 3;
+}
